@@ -1,0 +1,50 @@
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Pager from "../../components/Pager.astro";
+import { categoryLabels, formatLongDate, getReadingTime } from "../../utils/format";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("posts", ({ data }) => !data.draft);
+  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+interface Props { post: CollectionEntry<"posts"> }
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+const index = posts.findIndex((entry) => entry.id === post.id);
+const newer = posts[index - 1];
+const older = posts[index + 1];
+const toc = headings.filter((heading) => heading.depth === 2);
+---
+
+<BaseLayout title={`${post.data.title} — 溥心`} description={post.data.description} type="article">
+  <article class="container">
+    <header class="article-header">
+      <h1>{post.data.title}</h1>
+      <p class="article-lede">{post.data.description}</p>
+      <div class="article-meta">
+        <time datetime={post.data.publishedAt.toISOString()}>{formatLongDate(post.data.publishedAt)}</time>
+        <span>{categoryLabels[post.data.category]}</span>
+        <span>{getReadingTime(post.body)} 分钟阅读</span>
+      </div>
+    </header>
+    <div class="article-body">
+      <div class="prose"><Content /></div>
+      {toc.length >= 3 && (
+        <aside class="toc" aria-label="文章目录">
+          <div class="toc-inner"><span>目录</span>{toc.map((heading) => <a href={`#${heading.slug}`}>{heading.text}</a>)}</div>
+        </aside>
+      )}
+    </div>
+    {post.data.tags.length > 0 && <ul class="article-tags" aria-label="标签">{post.data.tags.map((tag) => <li>#{tag}</li>)}</ul>}
+    <Pager
+      label="更多文章"
+      prev={newer && { href: `/posts/${newer.id}/`, title: newer.data.title }}
+      next={older && { href: `/posts/${older.id}/`, title: older.data.title }}
+      prevLabel="较新的文章"
+      nextLabel="较早的文章"
+    />
+  </article>
+</BaseLayout>

@@ -1,0 +1,40 @@
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Pager from "../../components/Pager.astro";
+import { formatLongDate } from "../../utils/format";
+
+export async function getStaticPaths() {
+  const notes = await getCollection("notes");
+  return notes.map((note) => ({ params: { id: note.id }, props: { note } }));
+}
+
+interface Props { note: CollectionEntry<"notes"> }
+const { note } = Astro.props;
+const { Content } = await render(note);
+const notes = (await getCollection("notes")).sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+const index = notes.findIndex((entry) => entry.id === note.id);
+const newer = notes[index - 1];
+const older = notes[index + 1];
+---
+
+<BaseLayout title={`${note.data.title} — 随记 — 溥心`} description={note.data.description} type="article">
+  <article class="container">
+    <header class="article-header">
+      <h1>{note.data.title}</h1>
+      <div class="article-meta">
+        <time datetime={note.data.publishedAt.toISOString()}>{formatLongDate(note.data.publishedAt)}</time>
+        {note.data.mood && <span>心情：{note.data.mood}</span>}
+      </div>
+    </header>
+    <div class="prose"><Content /></div>
+    {note.data.tags.length > 0 && <ul class="article-tags" aria-label="标签">{note.data.tags.map((tag) => <li>#{tag}</li>)}</ul>}
+    <Pager
+      label="更多随记"
+      prev={newer && { href: `/notes/${newer.id}/`, title: newer.data.title }}
+      next={older && { href: `/notes/${older.id}/`, title: older.data.title }}
+      prevLabel="较新的随记"
+      nextLabel="较早的随记"
+    />
+  </article>
+</BaseLayout>

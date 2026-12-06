@@ -1,0 +1,37 @@
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { formatLongDate } from "../../utils/format";
+
+export async function getStaticPaths() {
+  const collections = await getCollection("collections");
+  return collections.map((collection) => ({ params: { id: collection.id }, props: { collection } }));
+}
+
+interface Props { collection: CollectionEntry<"collections"> }
+const { collection } = Astro.props;
+const { Content } = await render(collection);
+---
+
+<BaseLayout title={`${collection.data.title} — 收藏 — 溥心`} description={collection.data.description}>
+  <article class="container">
+    <header class="article-header">
+      <h1>{collection.data.title}</h1>
+      <p class="article-lede">{collection.data.description}</p>
+      <div class="article-meta">
+        <time datetime={collection.data.publishedAt.toISOString()}>{formatLongDate(collection.data.publishedAt)}</time>
+        <span>{collection.data.category}</span>
+        <span>{collection.data.items.length} 条</span>
+      </div>
+    </header>
+    <div class="prose"><Content /></div>
+    <ul class="link-list">
+      {collection.data.items.map((item) => (
+        <li class="link-item">
+          <h2>{item.url ? <a href={item.url} target="_blank" rel="noreferrer">{item.title} ↗</a> : item.title}<small>{item.creator}</small></h2>
+          <p>{item.note}</p>
+        </li>
+      ))}
+    </ul>
+  </article>
+</BaseLayout>

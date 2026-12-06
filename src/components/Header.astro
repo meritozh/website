@@ -1,0 +1,28 @@
+---
+import SearchDialog from "./react/SearchDialog";
+import type { SearchItem } from "../utils/search";
+import { site } from "../site";
+
+interface Props {
+  currentPath: string;
+  searchIndex: SearchItem[];
+}
+
+const { currentPath, searchIndex } = Astro.props;
+const links = [
+  { href: "/posts/", label: "文章" },
+  { href: "/notes/", label: "随记" },
+  { href: "/projects/", label: "项目" },
+  { href: "/collections/", label: "收藏" },
+];
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label={`${site.name}的个人网站首页`}>{site.name}</a>
+    <nav class="site-nav" aria-label="主导航">
+      {links.map((link) => <a class="nav-link" href={link.href} aria-current={currentPath.startsWith(link.href) ? "page" : undefined}>{link.label}</a>)}
+      <SearchDialog client:load items={searchIndex} />
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,58 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import EntryRow from "../components/EntryRow.astro";
+import { site } from "../site";
+import { formatDate } from "../utils/format";
+
+const byDate = (a: { data: { publishedAt: Date } }, b: { data: { publishedAt: Date } }) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf();
+const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(byDate).slice(0, 5);
+const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order).slice(0, 3);
+const notes = (await getCollection("notes")).sort(byDate).slice(0, 3);
+const collections = (await getCollection("collections")).sort(byDate).slice(0, 3);
+---
+
+<BaseLayout>
+  <div class="container">
+    <header class="intro">
+      <h1>{site.name}<span>。</span></h1>
+      <p>{site.intro}</p>
+    </header>
+
+    {posts.length > 0 && (
+      <section class="home-section" aria-labelledby="home-posts">
+        <div class="section-head"><h2 id="home-posts">文章</h2><a href="/posts/">全部文章 →</a></div>
+        <ul class="entry-list">
+          {posts.map((post) => <EntryRow href={`/posts/${post.id}/`} date={formatDate(post.data.publishedAt)} datetime={post.data.publishedAt.toISOString()} title={post.data.title} />)}
+        </ul>
+      </section>
+    )}
+
+    {projects.length > 0 && (
+      <section class="home-section" aria-labelledby="home-projects">
+        <div class="section-head"><h2 id="home-projects">项目</h2><a href="/projects/">全部项目 →</a></div>
+        <ul class="entry-list">
+          {projects.map((project) => <EntryRow href={`/projects/${project.id}/`} date={project.data.year} title={project.data.title} description={project.data.subtitle} aside={project.data.status} />)}
+        </ul>
+      </section>
+    )}
+
+    {notes.length > 0 && (
+      <section class="home-section" aria-labelledby="home-notes">
+        <div class="section-head"><h2 id="home-notes">随记</h2><a href="/notes/">全部随记 →</a></div>
+        <ul class="entry-list">
+          {notes.map((note) => <EntryRow href={`/notes/${note.id}/`} date={formatDate(note.data.publishedAt)} datetime={note.data.publishedAt.toISOString()} title={note.data.title} />)}
+        </ul>
+      </section>
+    )}
+
+    {collections.length > 0 && (
+      <section class="home-section" aria-labelledby="home-collections">
+        <div class="section-head"><h2 id="home-collections">收藏</h2><a href="/collections/">全部收藏 →</a></div>
+        <ul class="entry-list">
+          {collections.map((collection) => <EntryRow href={`/collections/${collection.id}/`} date={formatDate(collection.data.publishedAt)} datetime={collection.data.publishedAt.toISOString()} title={collection.data.title} aside={`${collection.data.items.length} 条`} />)}
+        </ul>
+      </section>
+    )}
+  </div>
+</BaseLayout>

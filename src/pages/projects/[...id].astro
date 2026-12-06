@@ -1,0 +1,44 @@
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Pager from "../../components/Pager.astro";
+
+export async function getStaticPaths() {
+  const projects = await getCollection("projects");
+  return projects.map((project) => ({ params: { id: project.id }, props: { project } }));
+}
+
+interface Props { project: CollectionEntry<"projects"> }
+const { project } = Astro.props;
+const { Content } = await render(project);
+const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+const index = projects.findIndex((entry) => entry.id === project.id);
+const prev = projects[index - 1];
+const next = projects[index + 1];
+const { role, status, year, stack, liveUrl, sourceUrl } = project.data;
+---
+
+<BaseLayout title={`${project.data.title} — 项目 — 溥心`} description={project.data.description}>
+  <article class="container">
+    <header class="article-header">
+      <h1>{project.data.title}</h1>
+      <p class="article-lede">{project.data.description}</p>
+    </header>
+    <dl class="facts">
+      <dt>角色</dt><dd>{role}</dd>
+      <dt>状态</dt><dd>{status}</dd>
+      <dt>年份</dt><dd>{year}</dd>
+      <dt>技术</dt><dd>{stack.join(" · ")}</dd>
+      {liveUrl && <><dt>网址</dt><dd><a href={liveUrl} target="_blank" rel="noreferrer">{liveUrl.replace(/^https?:\/\//, "")} ↗</a></dd></>}
+      {sourceUrl && <><dt>源码</dt><dd><a href={sourceUrl} target="_blank" rel="noreferrer">{sourceUrl.replace(/^https?:\/\//, "")} ↗</a></dd></>}
+    </dl>
+    <div class="prose"><Content /></div>
+    <Pager
+      label="更多项目"
+      prev={prev && { href: `/projects/${prev.id}/`, title: prev.data.title }}
+      next={next && { href: `/projects/${next.id}/`, title: next.data.title }}
+      prevLabel="上一个项目"
+      nextLabel="下一个项目"
+    />
+  </article>
+</BaseLayout>

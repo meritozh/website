@@ -1,0 +1,24 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import EntryRow from "../../components/EntryRow.astro";
+import { formatMonthDay, groupByYear } from "../../utils/format";
+
+const notes = (await getCollection("notes")).sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+const groups = groupByYear(notes, (note) => note.data.publishedAt.getFullYear());
+---
+
+<BaseLayout title="随记 — 溥心" description="溥心的短记录与片段。">
+  <div class="container">
+    <PageHeader title="随记" description="暂时不需要写成长文，但值得保留的记录。" />
+    {groups.map(({ year, entries }) => (
+      <section class="year-group" aria-labelledby={`notes-${year}`}>
+        <h2 class="year-label" id={`notes-${year}`}>{year}</h2>
+        <ul class="entry-list is-detailed">
+          {entries.map((note) => <EntryRow href={`/notes/${note.id}/`} date={formatMonthDay(note.data.publishedAt)} datetime={note.data.publishedAt.toISOString()} title={note.data.title} description={note.data.description} />)}
+        </ul>
+      </section>
+    ))}
+  </div>
+</BaseLayout>

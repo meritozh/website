@@ -1,0 +1,64 @@
+---
+import { getCollection } from "astro:content";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import type { SearchItem } from "../utils/search";
+import { site } from "../site";
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  type?: "website" | "article";
+}
+
+const {
+  title = `${site.name} — 个人网站`,
+  description = site.description,
+  type = "website",
+} = Astro.props;
+
+const [posts, projects, notes, collections] = await Promise.all([
+  getCollection("posts", ({ data }) => !data.draft),
+  getCollection("projects"),
+  getCollection("notes"),
+  getCollection("collections"),
+]);
+
+const searchIndex: SearchItem[] = [
+  ...posts.map((entry) => ({ title: entry.data.title, description: entry.data.description, type: "文章" as const, url: `/posts/${entry.id}/`, keywords: entry.data.tags.join(" ") })),
+  ...projects.map((entry) => ({ title: entry.data.title, description: entry.data.description, type: "项目" as const, url: `/projects/${entry.id}/`, keywords: entry.data.stack.join(" ") })),
+  ...notes.map((entry) => ({ title: entry.data.title, description: entry.data.description, type: "随记" as const, url: `/notes/${entry.id}/`, keywords: entry.data.tags.join(" ") })),
+  ...collections.map((entry) => ({ title: entry.data.title, description: entry.data.description, type: "收藏" as const, url: `/collections/${entry.id}/`, keywords: entry.data.category })),
+];
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin);
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#002fa7" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name}的文章`} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="zh_CN" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳至主要内容</a>
+    <div class="root">
+      <Header currentPath={Astro.url.pathname} searchIndex={searchIndex} />
+      <main id="main"><slot /></main>
+      <Footer />
+    </div>
+  </body>
+</html>

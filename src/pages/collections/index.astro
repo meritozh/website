@@ -1,0 +1,18 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import EntryRow from "../../components/EntryRow.astro";
+import { formatDate } from "../../utils/format";
+
+const collections = (await getCollection("collections")).sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+---
+
+<BaseLayout title="收藏 — 溥心" description="溥心整理的主题收藏与参考资源。">
+  <div class="container">
+    <PageHeader title="收藏" description="外部资源加上具体注释，记录它们的用途与参考位置。" />
+    <ul class="entry-list is-detailed">
+      {collections.map((collection) => <EntryRow href={`/collections/${collection.id}/`} date={formatDate(collection.data.publishedAt)} datetime={collection.data.publishedAt.toISOString()} title={collection.data.title} description={collection.data.description} aside={`${collection.data.items.length} 条`} />)}
+    </ul>
+  </div>
+</BaseLayout>

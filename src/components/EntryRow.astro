@@ -1,0 +1,20 @@
+---
+interface Props {
+  href: string;
+  date: string;
+  datetime?: string;
+  title: string;
+  description?: string;
+  aside?: string;
+}
+
+const { href, date, datetime, title, description, aside } = Astro.props;
+---
+
+<li>
+  <a class="row" href={href}>
+    {datetime ? <time class="row-date" datetime={datetime}>{date}</time> : <span class="row-date">{date}</span>}
+    <span class="row-main"><span class="row-title">{title}</span>{description && <span class="row-desc">{description}</span>}</span>
+    {aside && <span class="row-aside">{aside}</span>}
+  </a>
+</li>
