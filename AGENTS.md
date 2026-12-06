@@ -24,7 +24,7 @@ npm run preview
 
 - `src/site.ts`: shared identity and contact placeholders.
 - `src/content.config.ts`: Zod schemas for the four content collections.
-- `src/content/{posts,projects,notes,collections}/`: Markdown entries.
+- `content/{posts,projects,notes,collections}/`: Markdown entries, kept at the project root beside `src/`. The collection schemas stay in `src/content.config.ts` because Astro only loads that file from `src/`.
 - `src/pages/`: list pages, dynamic entry routes, 404, and RSS.
 - `src/layouts/BaseLayout.astro`: SEO, shared shell, search index, and global behavior.
 - `src/components/`: static Astro UI. `EntryRow.astro` is the single list-row pattern (date column, title, optional description and aside) used by every list; `PageHeader.astro` and `Pager.astro` are shared by list and detail pages.
