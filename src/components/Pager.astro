@@ -1,4 +1,6 @@
 ---
+import { withBase } from "../utils/url";
+
 interface Link {
   href: string;
   title: string;
@@ -17,7 +19,7 @@ const { label, prev, next, prevLabel, nextLabel } = Astro.props;
 
 {(prev || next) && (
   <nav class="pager" aria-label={label}>
-    {prev && <a class="pager-prev" href={prev.href}><small>{prevLabel}</small><span>{prev.title}</span></a>}
-    {next && <a class="pager-next" href={next.href}><small>{nextLabel}</small><span>{next.title}</span></a>}
+    {prev && <a class="pager-prev" href={withBase(prev.href)}><small>{prevLabel}</small><span>{prev.title}</span></a>}
+    {next && <a class="pager-next" href={withBase(next.href)}><small>{nextLabel}</small><span>{next.title}</span></a>}
   </nav>
 )}

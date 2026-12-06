@@ -1,10 +1,11 @@
 ---
 import { site } from "../site";
+import { withBase } from "../utils/url";
 ---
 
 <footer class="site-footer">
   <div class="container footer-inner">
     <span>© {new Date().getFullYear()} {site.name}</span>
-    <nav aria-label="页脚导航"><a href="/rss.xml">RSS</a><a href={`mailto:${site.email}`}>Email</a></nav>
+    <nav aria-label="页脚导航"><a href={withBase("/rss.xml")}>RSS</a><a href={`mailto:${site.email}`}>Email</a></nav>
   </div>
 </footer>

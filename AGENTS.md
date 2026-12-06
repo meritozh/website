@@ -30,14 +30,15 @@ npm run preview
 - `src/components/`: static Astro UI. `EntryRow.astro` is the single list-row pattern (date column, title, optional description and aside) used by every list; `PageHeader.astro` and `Pager.astro` are shared by list and detail pages.
 - `src/components/react/`: hydrated Base UI interactions only (search dialog, and post category tabs that render only when posts span two or more categories).
 - `src/styles/global.css`: the only stylesheet: tokens (colors, type scale, measure), base, layout, lists, prose, dialog, and responsive rules.
-- `src/utils/`: formatting, year grouping, and shared TypeScript types.
+- `src/utils/`: formatting, year grouping, `withBase` (base-path-aware internal URLs), and shared TypeScript types.
+- `.github/workflows/deploy.yml`: CI that checks and builds every push and publishes `main` to GitHub Pages.
 - `public/`: static public assets.
 
-Keep content and ordinary UI static in Astro. Add React only for interaction that requires client state. Base UI is unstyled; use its documented component anatomy and data attributes with the existing CSS system. Use the existing tokens in `global.css` instead of new one-off sizes or grays. Current breakpoints are 1120px (article table of contents appears in the right margin) and 640px (mobile). Do not add external font or image dependencies without a requirement.
+Keep content and ordinary UI static in Astro. Add React only for interaction that requires client state. Base UI is unstyled; use its documented component anatomy and data attributes with the existing CSS system. Wrap every root-relative internal URL (links, assets, search index, RSS) in `withBase()` from `src/utils/url.ts`; the site is served under a base path on GitHub Pages, so a bare `href="/posts/"` breaks in production. `EntryRow` and `Pager` already apply it to their `href` props. Use the existing tokens in `global.css` instead of new one-off sizes or grays. Current breakpoints are 1120px (article table of contents appears in the right margin) and 640px (mobile). Do not add external font or image dependencies without a requirement.
 
 # Testing and deployment
 
-Run `npm run check` and `npm run build` after changes. Verify real browser rendering at desktop and mobile widths, all content routes, internal links, search, post filters (when shown), keyboard dismissal/focus behavior, and reduced motion. The generated `dist/` directory can be hosted on any static host. Confirm and update `src/site.ts` and `site` in `astro.config.mjs` before production deployment.
+Run `npm run check` and `npm run build` after changes. Verify real browser rendering at desktop and mobile widths, all content routes, internal links, search, post filters (when shown), keyboard dismissal/focus behavior, and reduced motion. Pushing to `main` deploys to GitHub Pages (`https://meritozh.github.io/website/`) through `.github/workflows/deploy.yml`; pushes to other branches only run check and build. CI passes `SITE_URL` and `BASE_PATH` from `actions/configure-pages`, and `astro.config.mjs` falls back to `https://puxin.me` at `/` locally. To reproduce the Pages build locally, run `SITE_URL=https://meritozh.github.io BASE_PATH=/website npm run build`. If a custom domain is added in the repository's Pages settings, the base path becomes `/` automatically; also update `src/site.ts`.
 
 # Security considerations
 

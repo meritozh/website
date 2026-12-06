@@ -1,6 +1,7 @@
 import rss from "@astrojs/rss";
 import { getCollection } from "astro:content";
 import type { APIContext } from "astro";
+import { withBase } from "../utils/url";
 
 export async function GET(context: APIContext) {
   const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
@@ -10,13 +11,13 @@ export async function GET(context: APIContext) {
   return rss({
     title: "溥心的文章",
     description: "溥心的技术文章与实现记录。",
-    site: context.site ?? "https://puxin.me",
+    site: new URL(withBase("/"), context.site ?? "https://puxin.me").href,
     items: posts.map((post) => ({
       title: post.data.title,
       description: post.data.description,
       pubDate: post.data.publishedAt,
       categories: post.data.tags,
-      link: `/posts/${post.id}/`,
+      link: withBase(`/posts/${post.id}/`),
     })),
     customData: "<language>zh-CN</language>",
   });

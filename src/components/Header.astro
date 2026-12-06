@@ -2,6 +2,7 @@
 import SearchDialog from "./react/SearchDialog";
 import type { SearchItem } from "../utils/search";
 import { site } from "../site";
+import { withBase } from "../utils/url";
 
 interface Props {
   currentPath: string;
@@ -19,9 +20,9 @@ const links = [
 
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="/" aria-label={`${site.name}的个人网站首页`}>{site.name}</a>
+    <a class="brand" href={withBase("/")} aria-label={`${site.name}的个人网站首页`}>{site.name}</a>
     <nav class="site-nav" aria-label="主导航">
-      {links.map((link) => <a class="nav-link" href={link.href} aria-current={currentPath.startsWith(link.href) ? "page" : undefined}>{link.label}</a>)}
+      {links.map((link) => <a class="nav-link" href={withBase(link.href)} aria-current={currentPath.startsWith(withBase(link.href)) ? "page" : undefined}>{link.label}</a>)}
       <SearchDialog client:load items={searchIndex} />
     </nav>
   </div>
