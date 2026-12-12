@@ -1,24 +1,38 @@
 ---
-import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageHeader from "../../components/PageHeader.astro";
-import EntryRow from "../../components/EntryRow.astro";
-import { formatMonthDay, groupByYear } from "../../utils/format";
+import { fragments } from "../../utils/shelves";
+import { withBase } from "../../utils/url";
+import { formatMonthDay } from "../../utils/format";
 
-const notes = (await getCollection("notes")).sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
-const groups = groupByYear(notes, (note) => note.data.publishedAt.getFullYear());
+const notes = await fragments();
+const icon = (name: string) => withBase(`/icons/${name}.svg`);
 ---
 
-<BaseLayout title="随记 — 溥心" description="溥心的短记录与片段。">
-  <div class="container">
-    <PageHeader title="随记" description="暂时不需要写成长文，但值得保留的记录。" />
-    {groups.map(({ year, entries }) => (
-      <section class="year-group" aria-labelledby={`notes-${year}`}>
-        <h2 class="year-label" id={`notes-${year}`}>{year}</h2>
-        <ul class="entry-list is-detailed">
-          {entries.map((note) => <EntryRow href={`/notes/${note.id}/`} date={formatMonthDay(note.data.publishedAt)} datetime={note.data.publishedAt.toISOString()} title={note.data.title} description={note.data.description} />)}
-        </ul>
-      </section>
-    ))}
-  </div>
+<BaseLayout page="notes" title="随记 — 溥心" description="溥心的短记录与片段。">
+  <PageHeader title="随记" count={notes.length} unit="则" filters={["随记", "摘录"]}>
+    <ol class="fragment-list" aria-label="按时间倒序">
+      {notes.map((item) => (
+        <li class="fragment" data-kind={item.kind}>
+          <time datetime={item.date.toISOString()}>
+            {formatMonthDay(item.date)}
+            <span>{item.date.getFullYear()}</span>
+          </time>
+          <article class="sheet">
+            <p>{item.text}</p>
+            {item.more && <p>{item.more}</p>}
+            <div class="attribution">
+              <a href={item.url}>
+                <img width="13" height="13" src={icon(item.kind === "摘录" ? "quote" : "feather")} alt="" />
+                <span class="sr-only">{item.kind}来源</span>
+                {item.title}
+                <img width="10" height="10" src={icon("arrow-right")} alt="" />
+              </a>
+              {item.mood && <span>心情 · {item.mood}</span>}
+            </div>
+          </article>
+        </li>
+      ))}
+    </ol>
+  </PageHeader>
 </BaseLayout>

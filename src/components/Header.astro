@@ -1,29 +1,27 @@
 ---
 import SearchDialog from "./react/SearchDialog";
 import type { SearchItem } from "../utils/search";
+import { labels, sections, type Page } from "../utils/library";
 import { site } from "../site";
 import { withBase } from "../utils/url";
 
 interface Props {
-  currentPath: string;
+  page: Page;
   searchIndex: SearchItem[];
 }
 
-const { currentPath, searchIndex } = Astro.props;
-const links = [
-  { href: "/posts/", label: "文章" },
-  { href: "/notes/", label: "随记" },
-  { href: "/projects/", label: "项目" },
-  { href: "/collections/", label: "收藏" },
-];
+const { page, searchIndex } = Astro.props;
+const Name = page === "home" ? "h1" : "div";
 ---
 
-<header class="site-header">
-  <div class="container header-inner">
-    <a class="brand" href={withBase("/")} aria-label={`${site.name}的个人网站首页`}>{site.name}</a>
-    <nav class="site-nav" aria-label="主导航">
-      {links.map((link) => <a class="nav-link" href={withBase(link.href)} aria-current={currentPath.startsWith(withBase(link.href)) ? "page" : undefined}>{link.label}</a>)}
-      <SearchDialog client:load items={searchIndex} />
+<header class="masthead">
+  <Name class="name"><a href={withBase("/")}>{site.name}</a></Name>
+  {page !== "reader" && (
+    <nav class="sections" aria-label="主导航">
+      {sections.map((key) => (
+        <a href={withBase(`/${key}/`)} aria-current={key === page ? "page" : page === "post" && key === "posts" ? "location" : undefined}>{labels[key]}</a>
+      ))}
     </nav>
-  </div>
+  )}
+  <SearchDialog client:load items={searchIndex} />
 </header>

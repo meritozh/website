@@ -1,5 +1,8 @@
 ---
 title: "puxin.me"
+summary: "把文章、项目和日常记录放在一起的个人网站，支持搜索和 RSS 订阅。"
+kind: "应用"
+icon: "panels-top-left"
 subtitle: "个人网站与数字花园"
 description: "使用 Astro、React islands 与 Base UI 构建的静态个人网站；内容以 Markdown 管理，支持搜索、筛选与 RSS。"
 publishedAt: 2026-12-04

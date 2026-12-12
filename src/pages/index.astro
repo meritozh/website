@@ -1,59 +1,35 @@
 ---
-import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import EntryRow from "../components/EntryRow.astro";
 import { site } from "../site";
-import { formatDate } from "../utils/format";
+import { library, labels, sections } from "../utils/library";
 import { withBase } from "../utils/url";
 
-const byDate = (a: { data: { publishedAt: Date } }, b: { data: { publishedAt: Date } }) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf();
-const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(byDate).slice(0, 5);
-const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order).slice(0, 3);
-const notes = (await getCollection("notes")).sort(byDate).slice(0, 3);
-const collections = (await getCollection("collections")).sort(byDate).slice(0, 3);
+const entries = await library();
+const icons = {
+  posts: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6M8 8h2m-2 5h8m-8 4h8",
+  notes: "M20.2 3.8a5.7 5.7 0 0 0-8 0L5 11v8h8l7.2-7.2a5.7 5.7 0 0 0 0-8ZM2 22 15 9m-6 6h8",
+  projects: "M4 4h5l2 3h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z",
+  collections: "M19 21 12 16 5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z"
+};
 ---
 
-<BaseLayout>
-  <div class="container">
-    <header class="intro">
-      <h1>{site.name}<span>。</span></h1>
-      <p>{site.intro}</p>
-    </header>
-
-    {posts.length > 0 && (
-      <section class="home-section" aria-labelledby="home-posts">
-        <div class="section-head"><h2 id="home-posts">文章</h2><a href={withBase("/posts/")}>全部文章 →</a></div>
-        <ul class="entry-list">
-          {posts.map((post) => <EntryRow href={`/posts/${post.id}/`} date={formatDate(post.data.publishedAt)} datetime={post.data.publishedAt.toISOString()} title={post.data.title} />)}
+<BaseLayout page="home">
+  <p class="intro">{site.intro.split(/(?<=、)/u).map((phrase) => <span>{phrase}</span>)}</p>
+  {sections.map((key) => {
+    const items = entries.filter((item) => item.section === key);
+    return items.length > 0 && (
+      <section class="group" id={key} aria-labelledby={`label-${key}`}>
+        <h2 id={`label-${key}`}>
+          <a href={withBase(`/${key}/`)} aria-label={`查看全部${labels[key]}`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[key]} /></svg>
+            {labels[key]}
+          </a>
+        </h2>
+        <ul class="entries">
+          {items.map((entry) => <EntryRow entry={entry} />)}
         </ul>
       </section>
-    )}
-
-    {projects.length > 0 && (
-      <section class="home-section" aria-labelledby="home-projects">
-        <div class="section-head"><h2 id="home-projects">项目</h2><a href={withBase("/projects/")}>全部项目 →</a></div>
-        <ul class="entry-list">
-          {projects.map((project) => <EntryRow href={`/projects/${project.id}/`} date={project.data.year} title={project.data.title} description={project.data.subtitle} aside={project.data.status} />)}
-        </ul>
-      </section>
-    )}
-
-    {notes.length > 0 && (
-      <section class="home-section" aria-labelledby="home-notes">
-        <div class="section-head"><h2 id="home-notes">随记</h2><a href={withBase("/notes/")}>全部随记 →</a></div>
-        <ul class="entry-list">
-          {notes.map((note) => <EntryRow href={`/notes/${note.id}/`} date={formatDate(note.data.publishedAt)} datetime={note.data.publishedAt.toISOString()} title={note.data.title} />)}
-        </ul>
-      </section>
-    )}
-
-    {collections.length > 0 && (
-      <section class="home-section" aria-labelledby="home-collections">
-        <div class="section-head"><h2 id="home-collections">收藏</h2><a href={withBase("/collections/")}>全部收藏 →</a></div>
-        <ul class="entry-list">
-          {collections.map((collection) => <EntryRow href={`/collections/${collection.id}/`} date={formatDate(collection.data.publishedAt)} datetime={collection.data.publishedAt.toISOString()} title={collection.data.title} aside={`${collection.data.items.length} 条`} />)}
-        </ul>
-      </section>
-    )}
-  </div>
+    );
+  })}
 </BaseLayout>

@@ -1,5 +1,6 @@
 ---
 title: "让网站重新变得轻盈"
+excerpt: "性能预算最终是一种设计态度：每一次新增依赖，都应该回答它为用户带来了什么。"
 description: "从内容优先、按需加载到克制使用客户端状态，重新思考个人网站真正需要的技术。"
 publishedAt: 2026-10-26
 category: development

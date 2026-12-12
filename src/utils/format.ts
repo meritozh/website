@@ -24,12 +24,3 @@ export const categoryLabels = {
 export function formatMonthDay(date: Date) {
   return `${String(date.getMonth() + 1).padStart(2, "0")}.${String(date.getDate()).padStart(2, "0")}`;
 }
-
-export function groupByYear<T>(items: T[], getYear: (item: T) => number) {
-  const groups = new Map<number, T[]>();
-  for (const item of items) {
-    const year = getYear(item);
-    groups.set(year, [...(groups.get(year) ?? []), item]);
-  }
-  return [...groups.entries()].map(([year, entries]) => ({ year, entries }));
-}

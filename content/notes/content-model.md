@@ -4,6 +4,8 @@ description: "Posts 放完整文章，Projects 记录可验证的项目，Notes 
 publishedAt: 2026-12-04
 tags: ["内容模型", "Astro"]
 mood: "清晰"
+fragment: "这次整理网站时，最重要的决定不是增加栏目，而是明确每类内容的边界："
+continuation: "Posts 放完整文章，Projects 记录可验证的项目，Notes 保存短记录，Collections 收集带个人注释的链接。"
 ---
 
 这次整理网站时，最重要的决定不是增加栏目，而是明确每类内容的边界：

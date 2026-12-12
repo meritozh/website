@@ -4,8 +4,13 @@ import { withBase } from "../utils/url";
 ---
 
 <footer class="site-footer">
-  <div class="container footer-inner">
-    <span>© {new Date().getFullYear()} {site.name}</span>
-    <nav aria-label="页脚导航"><a href={withBase("/rss.xml")}>RSS</a><a href={`mailto:${site.email}`}>Email</a></nav>
-  </div>
+  <span>© {new Date().getFullYear()}&nbsp; {site.name}</span>
+  <a href={withBase("/rss.xml")}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
+    RSS
+  </a>
+  <a href={`mailto:${site.email}`}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 6 9-6"/></svg>
+    Email
+  </a>
 </footer>

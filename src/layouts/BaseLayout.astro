@@ -1,5 +1,6 @@
 ---
-import { getCollection } from "astro:content";
+import { library, type Page } from "../utils/library";
+import { shelfSearch } from "../utils/shelves";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import type { SearchItem } from "../utils/search";
@@ -8,29 +9,26 @@ import { withBase } from "../utils/url";
 import "../styles/global.css";
 
 interface Props {
+  page?: Page;
   title?: string;
   description?: string;
   type?: "website" | "article";
 }
 
 const {
+  page = "reader",
   title = `${site.name} — 个人网站`,
   description = site.description,
   type = "website",
 } = Astro.props;
 
-const [posts, projects, notes, collections] = await Promise.all([
-  getCollection("posts", ({ data }) => !data.draft),
-  getCollection("projects"),
-  getCollection("notes"),
-  getCollection("collections"),
-]);
-
+const [entries, additional] = await Promise.all([library(), shelfSearch()]);
+const activePath = Astro.url.pathname.replace(/\/?$/, "/");
+const reading = page === "reader";
+const shelf = !reading && page !== "home" && page !== "post";
 const searchIndex: SearchItem[] = [
-  ...posts.map((entry) => ({ title: entry.data.title, description: entry.data.description, type: "文章" as const, url: withBase(`/posts/${entry.id}/`), keywords: entry.data.tags.join(" ") })),
-  ...projects.map((entry) => ({ title: entry.data.title, description: entry.data.description, type: "项目" as const, url: withBase(`/projects/${entry.id}/`), keywords: entry.data.stack.join(" ") })),
-  ...notes.map((entry) => ({ title: entry.data.title, description: entry.data.description, type: "随记" as const, url: withBase(`/notes/${entry.id}/`), keywords: entry.data.tags.join(" ") })),
-  ...collections.map((entry) => ({ title: entry.data.title, description: entry.data.description, type: "收藏" as const, url: withBase(`/collections/${entry.id}/`), keywords: entry.data.category })),
+  ...entries.map(({ title, description, keywords, type, url }) => ({ title, description, keywords, type, url })),
+  ...additional,
 ];
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin);
 ---
@@ -56,9 +54,27 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin);
   </head>
   <body>
     <a class="skip-link" href="#main">跳至主要内容</a>
-    <div class="root">
-      <Header currentPath={Astro.url.pathname} searchIndex={searchIndex} />
-      <main id="main"><slot /></main>
+    <div class:list={["site", { reading }]}>
+      <Header page={page} searchIndex={searchIndex} />
+      <main id="main" class:list={{ reader: reading, shelf, "post-reader": page === "post" }}>
+        {reading && (
+          <nav class="margin" aria-label="站内阅读导航">
+            <a class="back" href={withBase("/")}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>首页
+            </a>
+            {entries.some((item) => item.url === activePath) && (
+              <div class="positions">
+                {entries.map((item) => (
+                  <a href={item.url} aria-current={item.url === activePath ? "page" : undefined} aria-label={item.title}>
+                    <span aria-hidden="true">{item.title}</span>
+                  </a>
+                ))}
+              </div>
+            )}
+          </nav>
+        )}
+        <slot />
+      </main>
       <Footer />
     </div>
   </body>

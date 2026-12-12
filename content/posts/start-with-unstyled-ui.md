@@ -1,5 +1,6 @@
 ---
 title: "从无样式组件开始"
+excerpt: "选择一个 UI 框架，常常像是在选择一种审美。默认的按钮、阴影和圆角很方便，却也让不同网站越来越相似。"
 description: "为什么我会把交互行为与视觉表达分开，以及 Base UI 在这套个人网站里负责什么。"
 publishedAt: 2026-09-12
 category: development

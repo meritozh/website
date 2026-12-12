@@ -1,17 +1,31 @@
 ---
-import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageHeader from "../../components/PageHeader.astro";
-import EntryRow from "../../components/EntryRow.astro";
+import { projects } from "../../utils/shelves";
+import { withBase } from "../../utils/url";
 
-const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+const apps = await projects();
+const icon = (name: string) => withBase(`/icons/${name}.svg`);
 ---
 
-<BaseLayout title="项目 — 溥心" description="溥心的项目与实现记录。">
-  <div class="container">
-    <PageHeader title="项目" description="正在维护和已经完成的项目，以及具体的实现方式。" />
-    <ul class="entry-list is-detailed">
-      {projects.map((project) => <EntryRow href={`/projects/${project.id}/`} date={project.data.year} title={project.data.title} description={project.data.description} aside={project.data.status} />)}
+<BaseLayout page="projects" title="项目 — 溥心" description="溥心的项目与实现记录。">
+  <PageHeader title="项目" count={apps.length} unit="个" filters={["应用", "工具", "组件库"]}>
+    <ul class="project-grid">
+      {apps.map((app) => (
+        <li data-kind={app.kind}>
+          <a class="project-link sheet" href={app.url}
+             target={app.external ? "_blank" : undefined} rel={app.external ? "noreferrer" : undefined}>
+            <h2>
+              <span class="app-icon" style={{ backgroundColor: app.tint }}>
+                <img src={icon(app.icon)} width="19" height="19" alt="" />
+              </span>
+              <span>{app.title}</span>
+              <img class="jump" width={app.external ? 8 : 11} height={app.external ? 8 : 11} src={icon(app.external ? "arrow-up-right" : "arrow-right")} alt="" />
+            </h2>
+            <p>{app.description}</p>
+          </a>
+        </li>
+      ))}
     </ul>
-  </div>
+  </PageHeader>
 </BaseLayout>

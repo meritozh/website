@@ -1,22 +1,18 @@
 ---
-import { withBase } from "../utils/url";
+import type { Entry } from "../utils/library";
 
-interface Props {
-  href: string;
-  date: string;
-  datetime?: string;
-  title: string;
-  description?: string;
-  aside?: string;
-}
-
-const { href, date, datetime, title, description, aside } = Astro.props;
+interface Props { entry: Entry }
+const { entry } = Astro.props;
 ---
 
 <li>
-  <a class="row" href={withBase(href)}>
-    {datetime ? <time class="row-date" datetime={datetime}>{date}</time> : <span class="row-date">{date}</span>}
-    <span class="row-main"><span class="row-title">{title}</span>{description && <span class="row-desc">{description}</span>}</span>
-    {aside && <span class="row-aside">{aside}</span>}
+  <a class="entry" href={entry.url}>
+    <span class="entry-line">
+      <strong>{entry.title}</strong>
+      {entry.extra && <small>{entry.extra}</small>}
+      {entry.datetime
+        ? <time datetime={entry.datetime}>{entry.caption}</time>
+        : <span class="status">{entry.caption}</span>}
+    </span>
   </a>
 </li>

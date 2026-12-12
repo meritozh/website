@@ -1,18 +1,37 @@
 ---
-import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageHeader from "../../components/PageHeader.astro";
-import EntryRow from "../../components/EntryRow.astro";
-import { formatDate } from "../../utils/format";
+import { bookmarks } from "../../utils/shelves";
+import { withBase } from "../../utils/url";
 
-const collections = (await getCollection("collections")).sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+const links = await bookmarks();
+const icon = (name: string) => withBase(`/icons/${name}.svg`);
 ---
 
-<BaseLayout title="收藏 — 溥心" description="溥心整理的主题收藏与参考资源。">
-  <div class="container">
-    <PageHeader title="收藏" description="外部资源加上具体注释，记录它们的用途与参考位置。" />
-    <ul class="entry-list is-detailed">
-      {collections.map((collection) => <EntryRow href={`/collections/${collection.id}/`} date={formatDate(collection.data.publishedAt)} datetime={collection.data.publishedAt.toISOString()} title={collection.data.title} description={collection.data.description} aside={`${collection.data.items.length} 条`} />)}
+<BaseLayout page="collections" title="收藏 — 溥心" description="溥心整理的主题收藏与参考资源。">
+  <PageHeader title="收藏" count={links.length} unit="条" filters={["未读", "已读"]}>
+    <ul class="bookmarks">
+      {links.map((link) => (
+        <li class="bookmark-card sheet" data-kind="未读" data-key={link.key}>
+          {link.preview && <img class="thumbnail" src={withBase(`/${link.preview}`)} width="158" height="96" alt="" />}
+          <div class="bookmark-body">
+            <div class="bookmark-meta">
+              <span>{link.host}</span>
+              <button type="button" class="read-toggle" aria-pressed="false" data-title={link.title} hidden>
+                <img src={icon("circle-check")} width="14" height="14" alt="" />
+                <span>标为已读</span>
+              </button>
+            </div>
+            <h2>
+              <a href={link.url ?? link.parent} target={link.url ? "_blank" : undefined} rel={link.url ? "noreferrer" : undefined}>
+                {link.title}
+                <img class="jump" width="8" height="8" src={icon(link.url ? "arrow-up-right" : "arrow-right")} alt="" />
+              </a>
+            </h2>
+            <p>{link.note}</p>
+          </div>
+        </li>
+      ))}
     </ul>
-  </div>
+  </PageHeader>
 </BaseLayout>

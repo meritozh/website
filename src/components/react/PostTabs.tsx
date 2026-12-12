@@ -1,5 +1,5 @@
 import { Tabs } from "@base-ui/react/tabs";
-import { groupByYear } from "../../utils/format";
+import { categoryLabels } from "../../utils/format";
 
 export interface PostTabItem {
   id: string;
@@ -9,46 +9,47 @@ export interface PostTabItem {
   year: number;
   date: string;
   datetime: string;
-  category: "design" | "development" | "life";
+  category: keyof typeof categoryLabels;
+  minutes: number;
+  chapters: { slug: string; text: string }[];
 }
 
-const categories = [
-  { value: "all", label: "全部" },
-  { value: "design", label: "设计" },
-  { value: "development", label: "开发" },
-  { value: "life", label: "生活" },
-] as const;
-
 function PostList({ items }: { items: PostTabItem[] }) {
-  const groups = groupByYear(items, (item) => item.year);
   return (
-    <>
-      {groups.map(({ year, entries }) => (
-        <section className="year-group" key={year}>
-          <h2 className="year-label">{year}</h2>
-          <ul className="entry-list is-detailed">
-            {entries.map((item) => (
-              <li key={item.id}>
-                <a className="row" href={item.url}>
-                  <time className="row-date" dateTime={item.datetime}>{item.date}</time>
-                  <span className="row-main"><span className="row-title">{item.title}</span><span className="row-desc">{item.description}</span></span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
+    <ol className="post-index" aria-label="按时间倒序">
+      {items.map((item) => (
+        <li className="fragment post-entry" key={item.id}>
+          <time dateTime={item.datetime}>{item.date}<span>{item.year}</span></time>
+          <div className="post-summary">
+            <h2><a href={item.url}>{item.title}</a></h2>
+            <p>{item.description.split(/(?<=，)/u).map((part, index) => <span key={index}>{part}</span>)}</p>
+            {item.chapters.length > 0 && (
+              <ol className="chapter-links" aria-label={`${item.title}的章节`}>
+                {item.chapters.map(({ slug, text }) => (
+                  <li key={slug}><a href={`${item.url}#${slug}`}>{text}</a></li>
+                ))}
+              </ol>
+            )}
+            <div className="article-meta">
+              <span>{categoryLabels[item.category]}</span>
+              <span>{item.minutes} 分钟阅读</span>
+            </div>
+          </div>
+        </li>
       ))}
-    </>
+    </ol>
   );
 }
 
 export default function PostTabs({ items }: { items: PostTabItem[] }) {
-  const usedCategories = categories.filter((category) => category.value !== "all" && items.some((item) => item.category === category.value));
+  const usedCategories = Object.entries(categoryLabels)
+    .filter(([value]) => items.some((item) => item.category === value))
+    .map(([value, label]) => ({ value, label }));
 
   // A filter with a single category adds nothing; show the plain list instead.
   if (usedCategories.length < 2) return <PostList items={items} />;
 
-  const tabs = [categories[0], ...usedCategories];
+  const tabs = [{ value: "all", label: "全部" }, ...usedCategories];
   return (
     <Tabs.Root defaultValue="all">
       <Tabs.List className="filter-tabs" aria-label="按分类筛选文章">

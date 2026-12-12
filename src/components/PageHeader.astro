@@ -1,13 +1,88 @@
 ---
 interface Props {
   title: string;
-  description: string;
+  count: number;
+  unit: string;
+  filters?: string[];
 }
-
-const { title, description } = Astro.props;
+const { title, count, unit, filters = [] } = Astro.props;
 ---
 
-<header class="page-header">
+<header class="shelf-head">
   <h1>{title}</h1>
-  <p>{description}</p>
+  <span class="item-count" aria-live="polite" aria-atomic="true"><span data-count>{count}</span> {unit}</span>
+  <slot name="controls" />
+  {filters.length > 0 && (
+    <div class="shelf-controls" data-filters role="group" aria-label={`筛选${title}`} hidden>
+      {["全部", ...filters].map((name, i) => (
+        <button type="button" data-filter={name} aria-pressed={i === 0}>{name}</button>
+      ))}
+    </div>
+  )}
 </header>
+<slot />
+{filters.length > 0 && <p class="shelf-empty" hidden role="status"></p>}
+
+<script>
+  function setupFilters(controls: HTMLElement) {
+    const shelf = controls.closest("main")!;
+    const filters = controls.querySelectorAll<HTMLButtonElement>("[data-filter]");
+    const items = shelf.querySelectorAll<HTMLElement>("[data-kind]");
+    const count = shelf.querySelector("[data-count]")!;
+    const empty = shelf.querySelector<HTMLElement>(".shelf-empty")!;
+    let active = filters[0];
+
+    function show(filter: HTMLButtonElement) {
+      active = filter;
+      const kind = filter.dataset.filter;
+      filters.forEach((button) => button.setAttribute("aria-pressed", String(button === active)));
+      let visible = 0;
+      for (const item of items) {
+        item.hidden = kind !== "全部" && item.dataset.kind !== kind;
+        if (!item.hidden) visible++;
+      }
+      count.textContent = String(visible);
+      empty.hidden = visible > 0;
+      empty.textContent = kind === "已读" ? "还没有标为已读的收藏。" :
+        kind === "未读" ? "所有收藏都已读完。" : "这个分类暂时没有内容。";
+    }
+
+    for (const item of items) {
+      const toggle = item.querySelector<HTMLButtonElement>(".read-toggle");
+      if (!toggle) continue;
+      const key = "puxin.read." + item.dataset.key;
+      const setRead = (read: boolean) => {
+        item.dataset.kind = read ? "已读" : "未读";
+        toggle.setAttribute("aria-pressed", String(read));
+        toggle.title = read ? "标为未读" : "标为已读";
+        toggle.setAttribute("aria-label", toggle.dataset.title + "，" + toggle.title);
+        toggle.querySelector("span")!.textContent = read ? "已读" : "标为已读";
+      };
+
+      try {
+        setRead(localStorage.getItem(key) === "1");
+      } catch {
+        setRead(false);
+      }
+      toggle.hidden = false;
+      toggle.addEventListener("click", () => {
+        const read = item.dataset.kind !== "已读";
+        setRead(read);
+        try {
+          if (read) localStorage.setItem(key, "1");
+          else localStorage.removeItem(key);
+        } catch {
+          // The toggle still works for this page when storage is disabled.
+        }
+        show(active);
+        if (item.hidden) active.focus({ preventScroll: true });
+      });
+    }
+
+    filters.forEach((button) => button.addEventListener("click", () => show(button)));
+    controls.hidden = false;
+    show(active);
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-filters]").forEach(setupFilters);
+</script>

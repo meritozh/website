@@ -13,6 +13,7 @@ const posts = defineCollection({
     tags: z.array(z.string()),
     featured: z.boolean().default(false),
     draft: z.boolean().default(false),
+    excerpt: z.string().optional(),
   }),
 });
 
@@ -21,6 +22,10 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     subtitle: z.string(),
+    summary: z.string().optional(),
+    kind: z.enum(["应用", "工具", "组件库"]).default("应用"),
+    icon: z.string().default("panels-top-left"),
+    tint: z.string().regex(/^#[0-9a-f]{6}$/i).default("#EDF3FF"),
     description: z.string(),
     publishedAt: z.coerce.date(),
     year: z.string(),
@@ -43,6 +48,8 @@ const notes = defineCollection({
     publishedAt: z.coerce.date(),
     tags: z.array(z.string()),
     mood: z.string().optional(),
+    fragment: z.string().optional(),
+    continuation: z.string().optional(),
   }),
 });
 
@@ -58,6 +65,7 @@ const curatedCollections = defineCollection({
       z.object({
         title: z.string(),
         creator: z.string(),
+        preview: z.string().optional(),
         note: z.string(),
         url: z.url().optional(),
       }),
